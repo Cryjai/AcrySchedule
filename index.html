@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>⚔️ ADHD Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b12;
+    --bg2: #0d1220;
+    --bg3: #111827;
+    --bg4: #1a2235;
+    --border: #1e2d44;
+    --border2: #253450;
+    --text: #e8eef8;
+    --text2: #8899bb;
+    --text3: #4a5e80;
+    --accent: #5b6ef5;
+    --accent2: #7c3aed;
+    --gold: #f5a623;
+    --gold2: #fcd34d;
+    --green: #10c97a;
+    --red: #f05252;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans HK', 'Nunito', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(91,110,245,0.18) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(91,110,245,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(91,110,245,0.035) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; flex-direction: column; height: 100%; position: relative; z-index: 1; }
+  #header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,11,18,0.9);
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+  }
+  #header .logo { font-size: 17px; font-weight: 900; letter-spacing: -0.3px; }
+  #header .logo span { color: var(--accent); }
+  #profile-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 6px 10px; cursor: pointer;
+  }
+  #profile-btn .avatar { font-size: 20px; }
+  #profile-btn .pname { font-size: 12px; font-weight: 700; }
+  #profile-btn .pstars { font-size: 11px; color: var(--gold); }
+
+  #nav {
+    display: flex; padding: 6px 10px; gap: 2px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,11,18,0.8);
+    backdrop-filter: blur(8px);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  #nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    padding: 7px 11px; background: transparent; border: none;
+    color: var(--text3); font-size: 12px; font-weight: 700;
+    cursor: pointer; border-radius: var(--radius-sm); white-space: nowrap;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .nav-btn.active { background: var(--bg4); color: var(--text); }
+
+  #content { flex: 1; overflow-y: auto; position: relative; }
+  #content::-webkit-scrollbar { width: 4px; }
+  #content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  .page { padding: 16px; display: none; }
+  .page.active { display: block; }
+
+  /* ── COMPONENTS ── */
+  .card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .btn {
+    padding: 9px 16px; border: none; border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; display: inline-flex;
+    align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:active { opacity: 0.85; transform: scale(0.97); }
+  .btn-secondary {
+    background: var(--bg4); color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-danger { background: #2d1515; color: var(--red); border: 1px solid #4a1f1f; }
+  .input {
+    width: 100%; background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 9px 12px;
+    color: var(--text); font-family: inherit; font-size: 14px;
+  }
+  .input:focus { outline: 1px solid var(--accent); }
+  .label { font-size: 12px; color: var(--text2); margin-bottom: 6px; display: block; }
+  .section-title { font-size: 16px; font-weight: 900; margin-bottom: 14px; }
+
+  /* ── ROUTINE CARD ── */
+  .routine-card {
+    display: flex; align-items: center; background: var(--bg3);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 10px; transition: border-color 0.2s;
+  }
+  .routine-card .rc-icon {
+    width: 58px; height: 58px; display: flex;
+    align-items: center; justify-content: center; font-size: 26px;
+    flex-shrink: 0;
+  }
+  .routine-card .rc-body { flex: 1; padding: 8px 10px; min-width: 0; }
+  .routine-card .rc-name { font-weight: 800; font-size: 14px; }
+  .routine-card .rc-meta {
+    display: flex; gap: 8px; font-size: 11px;
+    color: var(--text3); margin-top: 3px; flex-wrap: wrap;
+  }
+  .routine-card .rc-action {
+    width: 48px; height: 58px; border: none; cursor: pointer;
+    font-size: 16px; font-weight: 900; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: opacity 0.2s;
+  }
+
+  /* ── STATS ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .stat-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 900; color: var(--gold); }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 200; display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #0c1221; border: 1px solid var(--border2);
+    border-radius: 20px 20px 0 0; width: 100%; max-width: 480px;
+    max-height: 88vh; overflow-y: auto; padding: 20px 16px 48px;
+  }
+  .modal::-webkit-scrollbar { display: none; }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 18px; font-size: 16px; font-weight: 800;
+  }
+  .modal-close {
+    background: none; border: none; color: var(--text3);
+    font-size: 18px; cursor: pointer; padding: 4px;
+  }
+  .form-row { margin-bottom: 14px; }
+
+  /* ── ICON PICKER ── */
+  .icon-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .icon-opt {
+    width: 36px; height: 36px; background: var(--bg4);
+    border: 1px solid var(--border2); border-radius: 6px;
+    font-size: 16px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .icon-opt.sel { border-color: var(--accent); background: rgba(91,110,245,0.15); }
+
+  /* ── COLOR PICKER ── */
+  .color-grid { display: flex; gap: 8px; }
+  .color-opt {
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: border-color 0.15s;
+  }
+  .color-opt.sel { border-color: #fff; }
+
+  /* ── DAY PICKER ── */
+  .day-grid { display: flex; gap: 6px; }
+  .day-opt {
+    width: 34px; height: 34px; background: var(--bg4);
+    border: 1px solid var(--border2); border-radius: 6px;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit; color: var(--text2);
+  }
+  .day-opt.sel { color: #fff; border-color: transparent; }
+
+  /* ── TASK ROWS ── */
+  .task-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg4); border-radius: var(--radius-sm);
+    padding: 8px 10px; margin-bottom: 6px;
+  }
+  .task-row .tr-name { flex: 1; font-size: 13px; }
+  .task-row .tr-dur { font-size: 12px; color: var(--text3); }
+  .task-input-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+  /* ── NOTIFICATION ── */
+  #notif {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    padding: 10px 20px; border-radius: 10px; font-size: 13px;
+    font-weight: 700; z-index: 300; white-space: nowrap;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    max-width: 340px; text-align: center;
+  }
+  #notif.show { opacity: 1; }
+  #notif.success { background: #053a26; color: #4ade80; border: 1px solid #065f46; }
+  #notif.warn { background: #3a2005; color: var(--gold2); border: 1px solid #78350f; }
+  #notif.error { background: #3a0505; color: #f87171; border: 1px solid #7f1d1d; }
+
+  /* ── SESSION ── */
+  #session-page {
+    position: fixed; inset: 0; background: var(--bg);
+    z-index: 150; display: none; flex-direction: column;
+    align-items: center; padding: 16px; overflow-y: auto;
+    max-width: 480px; margin: 0 auto;
+  }
+  #session-page.open { display: flex; }
+  #session-page::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, var(--session-glow, rgba(91,110,245,0.2)) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .session-exit {
+    align-self: flex-start; background: none;
+    border: 1px solid var(--border2); color: var(--text3);
+    padding: 6px 12px; border-radius: var(--radius-sm);
+    cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600;
+    position: relative; z-index: 1;
+  }
+  .session-header {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px 0 8px; font-size: 18px; font-weight: 900;
+    position: relative; z-index: 1;
+  }
+  .session-progress-bar {
+    width: 100%; height: 5px; background: var(--bg4);
+    border-radius: 3px; overflow: hidden; margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+  .session-progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+  .session-step { font-size: 12px; color: var(--text3); margin-bottom: 18px; position: relative; z-index: 1; }
+
+  .task-card {
+    width: 100%; background: var(--bg3); border: 1.5px solid;
+    border-radius: 18px; padding: 24px 20px; text-align: center;
+    margin-bottom: 18px; position: relative; z-index: 1;
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .task-card.burst { transform: scale(1.03); }
+  .task-card .tc-icon { font-size: 44px; margin-bottom: 10px; }
+  .task-card .tc-name { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+  .task-card .tc-notes { font-size: 13px; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+  .task-card .tc-dur { font-size: 13px; color: var(--text3); margin-bottom: 4px; }
+  .task-card .tc-stars { font-size: 14px; color: var(--gold); font-weight: 800; }
+
+  /* ── TIMER ── */
+  .timer-wrap { position: relative; width: 160px; height: 160px; margin-bottom: 20px; z-index: 1; }
+  .timer-svg { transform: rotate(-90deg); }
+  .timer-text {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 900; font-family: 'Nunito', sans-serif;
+  }
+  .timer-lbl { font-size: 11px; color: var(--text3); font-weight: 600; }
+
+  /* ── SESSION ACTIONS ── */
+  .session-actions { display: flex; gap: 10px; width: 100%; margin-bottom: 16px; z-index: 1; position: relative; }
+  .act-btn {
+    flex: 1; padding: 13px 8px; border: 1px solid var(--border2);
+    background: var(--bg3); border-radius: 12px; color: var(--text);
+    cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700;
+    transition: all 0.15s;
+  }
+  .act-btn:active { opacity: 0.8; transform: scale(0.97); }
+  .act-btn.main { flex: 2; border: none; color: #fff; }
+
+  /* ── UPCOMING ── */
+  .upcoming-wrap { width: 100%; background: var(--bg3); border-radius: 12px; padding: 12px; z-index: 1; position: relative; }
+  .upcoming-title { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+  .upcoming-item {
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .upcoming-item:last-child { border-bottom: none; }
+  .upcoming-item .ui-name { flex: 1; }
+  .upcoming-item .ui-dur { color: var(--text3); }
+
+  /* ── TODAY ── */
+  .today-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .today-date { font-size: 19px; font-weight: 900; }
+  .today-greet { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .streak-badge {
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+    color: #c4b5fd; padding: 6px 12px; border-radius: 12px;
+    font-size: 20px; font-weight: 900;
+  }
+  .star-bar {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 14px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+  }
+  .star-bar .sb-val { color: var(--gold); font-weight: 800; }
+  .empty-state { text-align: center; padding: 52px 16px; color: var(--text3); }
+  .empty-icon { font-size: 52px; margin-bottom: 14px; }
+  .empty-text { font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
+
+  /* ── ACHIEVEMENTS ── */
+  .ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ach-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; text-align: center;
+    transition: opacity 0.3s;
+  }
+  .ach-card .ach-icon { font-size: 30px; margin-bottom: 8px; }
+  .ach-card .ach-name { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+  .ach-card .ach-desc { font-size: 11px; color: var(--text3); line-height: 1.4; }
+  .ach-card .ach-badge { font-size: 11px; color: var(--green); margin-top: 6px; }
+  .ach-card.locked { opacity: 0.4; }
+
+  /* ── REWARDS ── */
+  .reward-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .reward-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 12px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; text-align: center; transition: opacity 0.2s;
+  }
+  .reward-card .rw-icon { font-size: 34px; }
+  .reward-card .rw-name { font-weight: 800; font-size: 14px; }
+  .reward-card .rw-cost { font-size: 16px; font-weight: 900; color: var(--gold); }
+
+  /* ── CAL GRID ── */
+  .cal-grid { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cal-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .cal-dot { width: 22px; height: 22px; border-radius: 5px; transition: background 0.3s; }
+  .cal-day { font-size: 9px; color: var(--text3); }
+  .dist-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dist-bar { flex: 1; height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+  .dist-fill { height: 100%; border-radius: 3px; transition: width 0.6s; }
+  .dist-num { width: 26px; text-align: right; font-size: 12px; color: var(--text3); }
+
+  /* ── TEMPLATE ── */
+  .tpl-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 0; overflow: hidden;
+    margin-bottom: 10px; display: flex; align-items: center;
+  }
+  .tpl-icon { width: 58px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .tpl-body { flex: 1; padding: 10px 10px 10px 0; }
+  .tpl-name { font-weight: 800; font-size: 14px; }
+  .tpl-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal { animation: slideUp 0.25s ease-out; }
+  @keyframes starPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  .star-pop { animation: starPop 0.4s ease; }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="notif"></div>
+
+<!-- SESSION FULLSCREEN -->
+<div id="session-page">
+  <button class="session-exit" onclick="exitSession()">✕ 放棄</button>
+  <div class="session-header">
+    <span id="sess-icon" style="font-size:26px"></span>
+    <span id="sess-name"></span>
+  </div>
+  <div class="session-progress-bar">
+    <div class="session-progress-fill" id="sess-progress"></div>
+  </div>
+  <div class="session-step" id="sess-step"></div>
+
+  <div class="task-card" id="task-card">
+    <div class="tc-icon" id="tc-icon"></div>
+    <div class="tc-name" id="tc-name"></div>
+    <div class="tc-notes" id="tc-notes"></div>
+    <div class="tc-dur" id="tc-dur"></div>
+    <div class="tc-stars" id="tc-stars"></div>
+  </div>
+
+  <div class="timer-wrap">
+    <svg class="timer-svg" width="160" height="160" viewBox="0 0 160 160">
+      <circle cx="80" cy="80" r="68" fill="none" stroke="#1a2235" stroke-width="8"/>
+      <circle cx="80" cy="80" r="68" fill="none" id="timer-arc"
+        stroke="#5b6ef5" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="427.26" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-text">
+      <span id="timer-display">00:00</span>
+      <span class="timer-lbl">剩餘</span>
+    </div>
+  </div>
+
+  <div class="session-actions">
+    <button class="act-btn" onclick="skipTask()">👆 跳過</button>
+    <button class="act-btn main" id="complete-btn" onclick="completeTask()">✅ 完成</button>
+    <button class="act-btn" onclick="postponeTask()">🔁 延後</button>
+  </div>
+
+  <div class="upcoming-wrap">
+    <div class="upcoming-title">接下來</div>
+    <div id="upcoming-list"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div id="header">
+    <div>
+      <div class="logo">⚔️ <span>ADHD</span> Quest</div>
+    </div>
+    <div id="profile-btn" onclick="openModal('profile-modal')">
+      <span class="avatar" id="hdr-avatar">🦋</span>
+      <div>
+        <div class="pname" id="hdr-name">Acry</div>
+        <div class="pstars" id="hdr-stars">⭐ 0 星</div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="nav">
+    <button class="nav-btn active" onclick="switchTab('today',this)">🗓️ 今日</button>
+    <button class="nav-btn" onclick="switchTab('routines',this)">⚔️ 副本</button>
+    <button class="nav-btn" onclick="switchTab('achievements',this)">🏆 成就</button>
+    <button class="nav-btn" onclick="switchTab('rewards',this)">🎁 獎勵</button>
+    <button class="nav-btn" onclick="switchTab('stats',this)">📊 數據</button>
+  </nav>
+
+  <div id="content">
+    <!-- TODAY -->
+    <div class="page active" id="page-today">
+      <div class="today-header">
+        <div>
+          <div class="today-date" id="today-date"></div>
+          <div class="today-greet" id="today-greet"></div>
+        </div>
+        <div class="streak-badge" id="streak-badge">🔥 0</div>
+      </div>
+      <div class="star-bar">
+        <span>可用星星 <span class="sb-val" id="star-bar-val">0 ⭐</span></span>
+        <span style="font-size:11px;color:var(--text3)" id="star-bar-total">累積 0 星</span>
+      </div>
+      <div id="today-list"></div>
+      <div style="display:flex;gap:8px;margin-top:4px" id="today-btns"></div>
+    </div>
+
+    <!-- ROUTINES -->
+    <div class="page" id="page-routines">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="section-title" style="margin:0">⚔️ 我嘅副本</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="openModal('tpl-modal')">📚 模板</button>
+          <button class="btn btn-primary" onclick="openRoutineEditor(null)">➕ 新增</button>
+        </div>
+      </div>
+      <div id="routines-list"></div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="page" id="page-achievements">
+      <div class="section-title">🏆 成就系統</div>
+      <div class="stats-grid" id="ach-stats"></div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="page" id="page-rewards">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="section-title" style="margin:0">🎁 獎勵商店</div>
+        <button class="btn btn-primary" onclick="openModal('reward-editor-modal')">➕ 自訂</button>
+      </div>
+      <div class="star-bar" style="margin-bottom:14px">
+        <span>你有 <span class="sb-val" id="reward-stars">0 ⭐</span> 可用</span>
+      </div>
+      <div class="reward-grid" id="reward-grid"></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="page" id="page-stats">
+      <div class="section-title">📊 你嘅數據</div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">過去 14 日完成情況</div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">Routine 完成分佈</div>
+      <div id="dist-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- ROUTINE EDITOR -->
+<div class="modal-overlay" id="routine-editor-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="re-title">➕ 新增副本</span>
+      <button class="modal-close" onclick="closeModal('routine-editor-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="label">副本名稱</label>
+      <input class="input" id="re-name" placeholder="例如：晨功修煉">
+    </div>
+    <div class="form-row">
+      <label class="label">Icon</label>
+      <div class="icon-grid" id="re-icons"></div>
+    </div>
+    <div class="form-row">
+      <label class="label">顏色</label>
+      <div class="color-grid" id="re-colors"></div>
+    </div>
+    <div class="form-row">
+      <label class="label">開始時間（可選）</label>
+      <input class="input" type="time" id="re-time">
+    </div>
+    <div class="form-row">
+      <label class="label">重複日</label>
+      <div class="day-grid" id="re-days"></div>
+    </div>
+    <div class="form-row">
+      <label class="label">任務清單</label>
+      <div id="re-task-list"></div>
+      <div class="task-input-row">
+        <select class="input" id="nt-icon" style="width:46px;padding:6px 4px">
+          <option>⚡</option><option>📚</option><option>🧠</option>
+          <option>💪</option><option>🍳</option><option>☕</option>
+          <option>🎯</option><option>📝</option><option>🌿</option>
+          <option>💧</option><option>🚿</option><option>📋</option>
+          <option>🔍</option><option>📄</option><option>🗂️</option>
+        </select>
+        <input class="input" id="nt-name" placeholder="任務名稱" style="flex:1">
+        <input class="input" type="number" id="nt-dur" value="10" min="1" max="120" style="width:52px">
+        <span style="font-size:12px;color:var(--text3)">分</span>
+        <button class="btn btn-primary" onclick="addTaskToForm()" style="padding:8px 12px">加</button>
+      </div>
+      <input class="input" id="nt-notes" placeholder="備註（可選）" style="margin-top:6px">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-secondary" onclick="closeModal('routine-editor-modal')" style="flex:1">取消</button>
+      <button class="btn btn-primary" id="re-save-btn" onclick="saveRoutineFromForm()" style="flex:2">💾 儲存副本</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE LIBRARY -->
+<div class="modal-overlay" id="tpl-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>📚 模板庫</span>
+      <button class="modal-close" onclick="closeModal('tpl-modal')">✕</button>
+    </div>
+    <div id="tpl-list"></div>
+  </div>
+</div>
+
+<!-- REWARD EDITOR -->
+<div class="modal-overlay" id="reward-editor-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>➕ 新增獎勵</span>
+      <button class="modal-close" onclick="closeModal('reward-editor-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="label">Icon</label>
+      <div class="icon-grid" id="rw-icons"></div>
+    </div>
+    <div class="form-row">
+      <label class="label">獎勵名稱</label>
+      <input class="input" id="rw-name" placeholder="例如：煲一集劇">
+    </div>
+    <div class="form-row">
+      <label class="label">所需星星</label>
+      <input class="input" type="number" id="rw-cost" value="50" min="1">
+    </div>
+    <button class="btn btn-primary" onclick="saveReward()" style="width:100%;margin-top:8px">儲存</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>👤 用戶切換</span>
+      <button class="modal-close" onclick="closeModal('profile-modal')">✕</button>
+    </div>
+    <div id="profile-list"></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+      <label class="label">新增用戶</label>
+      <div class="icon-grid" id="np-avatars" style="margin-bottom:8px"></div>
+      <input class="input" id="np-name" placeholder="用戶名" style="margin-top:6px">
+      <button class="btn btn-primary" onclick="addProfile()" style="width:100%;margin-top:8px">加用戶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const ICONS = ["⚔️","📚","🧮","💰","🎯","🏃","🍳","☕","🎮","💪","🧘","✍️","🎵","🌙","⭐","🔥","💎","🧠","📖","🌅"];
+const REWARD_ICONS = ["🎮","📺","🧋","🍕","🎵","💤","🛁","🏖️","🎬","🛍️","🍜","🧁"];
+const AVATARS = ["🦋","🐉","🦊","🐺","🦁","🐸","🦅","🐙","🦄","🐼"];
+const COLORS = ["#f5a623","#5b6ef5","#ef4444","#10c97a","#8b5cf6","#ec4899","#06b6d4","#f97316"];
+const DAYS = ["日","一","二","三","四","五","六"];
+
+const TEMPLATES = [
+  {
+    id:"tpl_morning", name:"晨功修煉", icon:"🌅", color:"#f5a623",
+    tasks:[
+      {name:"起床唔撳 snooze",dur:1,icon:"⏰",notes:""},
+      {name:"刷牙洗面",dur:5,icon:"🦷",notes:""},
+      {name:"飲水 500ml",dur:2,icon:"💧",notes:""},
+      {name:"食早餐",dur:15,icon:"🍳",notes:""},
+      {name:"今日計劃 5 分鐘",dur:5,icon:"📋",notes:"寫低今日 3 個目標"},
+    ]
+  },
+  {
+    id:"tpl_study", name:"溫書副本", icon:"📚", color:"#5b6ef5",
+    tasks:[
+      {name:"清理書桌",dur:3,icon:"🗂️",notes:""},
+      {name:"Deep Work Block",dur:25,icon:"🧠",notes:"開 pomodoro，關所有通知"},
+      {name:"休息",dur:5,icon:"🌿",notes:"離開書桌行一圈"},
+      {name:"Deep Work Block 2",dur:25,icon:"🧠",notes:""},
+      {name:"休息",dur:5,icon:"☕",notes:""},
+      {name:"複習筆記",dur:10,icon:"✍️",notes:""},
+    ]
+  },
+  {
+    id:"tpl_night", name:"睡前收工", icon:"🌙", color:"#8b5cf6",
+    tasks:[
+      {name:"今日覆盤",dur:5,icon:"📊",notes:"寫 3 件今日做到嘅嘢"},
+      {name:"明日計劃",dur:5,icon:"📋",notes:""},
+      {name:"收機",dur:2,icon:"📵",notes:"放入另一個房間"},
+      {name:"洗澡",dur:15,icon:"🚿",notes:""},
+      {name:"睇書 20 分鐘",dur:20,icon:"📖",notes:""},
+      {name:"熄燈",dur:1,icon:"🌙",notes:""},
+    ]
+  },
+  {
+    id:"tpl_exercise", name:"體能訓練", icon:"💪", color:"#ef4444",
+    tasks:[
+      {name:"熱身",dur:5,icon:"🏃",notes:""},
+      {name:"運動主體",dur:30,icon:"💪",notes:""},
+      {name:"拉筋",dur:10,icon:"🧘",notes:""},
+      {name:"飲水補充",dur:2,icon:"💧",notes:""},
+    ]
+  },
+  {
+    id:"tpl_dse", name:"DSE 衝刺", icon:"🎯", color:"#10c97a",
+    tasks:[
+      {name:"Warm up: 舊題 MC",dur:15,icon:"📝",notes:"唔好核答案先，做完先睇"},
+      {name:"重點章節",dur:30,icon:"📚",notes:"一次專注一個 topic"},
+      {name:"休息",dur:5,icon:"🌿",notes:""},
+      {name:"Past Paper 練習",dur:30,icon:"📄",notes:""},
+      {name:"核答案 + 分析錯誤",dur:15,icon:"🔍",notes:"睇解題思路"},
+    ]
+  },
+];
+
+const ACHIEVEMENTS = [
+  {id:"first_blood", name:"First Blood", desc:"完成第一個 routine", icon:"🗡️", req:s=>s.totalCompleted>=1},
+  {id:"streak3", name:"三連殺", desc:"連續 3 日有 routine", icon:"🔥", req:s=>s.streak>=3},
+  {id:"streak7", name:"一週無敵", desc:"連續 7 日有 routine", icon:"👑", req:s=>s.streak>=7},
+  {id:"star100", name:"百星俠", desc:"累積 100 星", icon:"⭐", req:s=>s.totalStars>=100},
+  {id:"star500", name:"星辰大海", desc:"累積 500 星", icon:"💫", req:s=>s.totalStars>=500},
+  {id:"min60", name:"一小時鬥士", desc:"完成 60 分鐘任務", icon:"⏱️", req:s=>s.totalMinutes>=60},
+  {id:"min300", name:"五小時傳說", desc:"完成 300 分鐘任務", icon:"🏆", req:s=>s.totalMinutes>=300},
+  {id:"routines5", name:"五副本通關", desc:"完成 5 個 routine", icon:"🎮", req:s=>s.totalCompleted>=5},
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = "adhd_quest_v2";
+let state;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return defaultState();
+}
+
+function defaultState() {
+  return {
+    profiles: [
+      { id: "acry", name: "Acry", avatar: "🦋", stars: 0, totalStars: 0, totalMinutes: 0, totalCompleted: 0, streak: 0 }
+    ],
+    activeProfile: "acry",
+    routines: [],
+    history: {},
+    rewards: [
+      { id: gid(), name: "煲一集劇", cost: 50, icon: "📺" },
+      { id: gid(), name: "手搖飲品", cost: 80, icon: "🧋" },
+      { id: gid(), name: "打機 1 小時", cost: 100, icon: "🎮" },
+    ],
+  };
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function gid() { return Math.random().toString(36).slice(2, 9); }
+function todayKey() { return new Date().toISOString().slice(0,10); }
+
+function profile() {
+  return state.profiles.find(p => p.id === state.activeProfile) || state.profiles[0];
+}
+
+function updateProfile(fn) {
+  state.profiles = state.profiles.map(p => p.id === state.activeProfile ? fn(p) : p);
+  save();
+}
+
+function calcStreak(history) {
+  const today = new Date();
+  let streak = 0;
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    if (history[key] && history[key].length > 0) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+// ═══════════════════════════════════════════════════════
+// SESSION
+// ═══════════════════════════════════════════════════════
+let session = null; // { routineId, taskIndex, taskOrder, startTime, timerInterval }
+
+function startSession(routineId) {
+  const r = state.routines.find(x => x.id === routineId);
+  if (!r) return;
+  session = {
+    routineId,
+    taskOrder: r.tasks.map((_,i)=>i),
+    taskIndex: 0,
+    timerInterval: null,
+    taskStart: Date.now(),
+  };
+  renderSession();
+  document.getElementById('session-page').classList.add('open');
+  startTimer();
+}
+
+function renderSession() {
+  if (!session) return;
+  const r = state.routines.find(x => x.id === session.routineId);
+  if (!r) return;
+  const ti = session.taskOrder[session.taskIndex];
+  const task = r.tasks[ti];
+
+  document.getElementById('sess-icon').textContent = r.icon;
+  document.getElementById('sess-name').textContent = r.name;
+  const prog = session.taskIndex / session.taskOrder.length;
+  document.getElementById('sess-progress').style.width = (prog*100)+'%';
+  document.getElementById('sess-progress').style.background = r.color;
+  document.getElementById('sess-step').textContent = `${session.taskIndex+1} / ${session.taskOrder.length}`;
+
+  const tc = document.getElementById('task-card');
+  tc.style.borderColor = r.color;
+  tc.style.boxShadow = `0 0 24px ${r.color}33`;
+  document.getElementById('tc-icon').textContent = task.icon || '⚡';
+  document.getElementById('tc-name').textContent = task.name;
+  const notesEl = document.getElementById('tc-notes');
+  notesEl.textContent = task.notes ? '📌 ' + task.notes : '';
+  notesEl.style.display = task.notes ? 'block' : 'none';
+  document.getElementById('tc-dur').textContent = task.dur + ' 分鐘';
+  const stars = task.stars || Math.max(1, Math.floor(task.dur/5));
+  document.getElementById('tc-stars').textContent = '完成可攞 ⭐ ' + stars;
+
+  const completeBtn = document.getElementById('complete-btn');
+  completeBtn.style.background = r.color;
+  completeBtn.textContent = `✅ 完成 +${stars}⭐`;
+
+  document.getElementById('session-page').style.setProperty('--session-glow', r.color+'33');
+  const arc = document.getElementById('timer-arc');
+  arc.style.stroke = r.color;
+
+  // Upcoming
+  const ul = document.getElementById('upcoming-list');
+  ul.innerHTML = '';
+  const upcoming = session.taskOrder.slice(session.taskIndex+1, session.taskIndex+3);
+  if (upcoming.length === 0) {
+    ul.innerHTML = '<div class="upcoming-item">🏁 完成後即刻收工！</div>';
+  } else {
+    upcoming.forEach(ui => {
+      const ut = r.tasks[ui];
+      const div = document.createElement('div');
+      div.className = 'upcoming-item';
+      div.innerHTML = `<span>${ut.icon||'⚡'}</span><span class="ui-name">${ut.name}</span><span class="ui-dur">${ut.dur}分</span>`;
+      ul.appendChild(div);
+    });
+  }
+
+  session.taskDurSec = (task.dur || 5) * 60;
+  session.taskStart = Date.now();
+  updateTimerDisplay();
+}
+
+function startTimer() {
+  if (session.timerInterval) clearInterval(session.timerInterval);
+  session.timerInterval = setInterval(() => {
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  if (!session) return;
+  const elapsed = Math.floor((Date.now() - session.taskStart) / 1000);
+  const remaining = Math.max(0, session.taskDurSec - elapsed);
+  const min = Math.floor(remaining/60);
+  const sec = remaining % 60;
+  document.getElementById('timer-display').textContent =
+    String(min).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  const progress = Math.min(elapsed / session.taskDurSec, 1);
+  const circumference = 2 * Math.PI * 68;
+  document.getElementById('timer-arc').style.strokeDashoffset = circumference * (1 - progress);
+}
+
+function completeTask() {
+  if (!session) return;
+  const r = state.routines.find(x => x.id === session.routineId);
+  const ti = session.taskOrder[session.taskIndex];
+  const task = r.tasks[ti];
+  const stars = task.stars || Math.max(1, Math.floor(task.dur/5));
+
+  updateProfile(p => ({
+    ...p,
+    stars: p.stars + stars,
+    totalStars: p.totalStars + stars,
+    totalMinutes: p.totalMinutes + task.dur,
+  }));
+  save();
+
+  const tc = document.getElementById('task-card');
+  tc.classList.add('burst');
+  setTimeout(()=>tc.classList.remove('burst'), 400);
+  notify(`+${stars}⭐ ${task.name} 完成！`, 'success');
+
+  session.taskIndex++;
+  if (session.taskIndex >= session.taskOrder.length) {
+    finishRoutine();
+  } else {
+    renderSession();
+  }
+}
+
+function skipTask() {
+  if (!session) return;
+  notify('跳過咗，希望你良心冇事 👀', 'warn');
+  session.taskIndex++;
+  const r = state.routines.find(x => x.id === session.routineId);
+  if (session.taskIndex >= session.taskOrder.length) {
+    finishRoutine();
+  } else {
+    renderSession();
+  }
+}
+
+function postponeTask() {
+  if (!session) return;
+  notify('Postpone… 係延後唔係取消啊 👁️', 'warn');
+  const cur = session.taskOrder.splice(session.taskIndex, 1)[0];
+  session.taskOrder.push(cur);
+  const r = state.routines.find(x => x.id === session.routineId);
+  if (session.taskIndex >= session.taskOrder.length) {
+    finishRoutine();
+  } else {
+    renderSession();
+  }
+}
+
+function finishRoutine() {
+  if (session.timerInterval) clearInterval(session.timerInterval);
+  const today = todayKey();
+  if (!state.history[today]) state.history[today] = [];
+  state.history[today].push({ routineId: session.routineId, completedAt: Date.now() });
+  updateProfile(p => ({
+    ...p,
+    totalCompleted: p.totalCompleted + 1,
+    streak: calcStreak(state.history),
+  }));
+  save();
+  notify('🎉 Routine 完成！你今日唔係廢物！', 'success');
+  exitSession();
+}
+
+function exitSession() {
+  if (session && session.timerInterval) clearInterval(session.timerInterval);
+  session = null;
+  document.getElementById('session-page').classList.remove('open');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// ROUTINE EDITOR STATE
+// ═══════════════════════════════════════════════════════
+let editingRoutine = null; // null=new, or routine object
+let formState = { name:'', icon:'⚔️', color: COLORS[0], startTime:'', days:[1,2,3,4,5], tasks:[] };
+
+function openRoutineEditor(routineId) {
+  editingRoutine = routineId ? state.routines.find(r=>r.id===routineId) : null;
+  if (editingRoutine) {
+    formState = JSON.parse(JSON.stringify(editingRoutine));
+  } else {
+    formState = { id: gid(), name:'', icon:'⚔️', color:COLORS[0], startTime:'', days:[1,2,3,4,5], tasks:[] };
+  }
+  document.getElementById('re-title').textContent = editingRoutine ? '✏️ 編輯副本' : '➕ 新增副本';
+  document.getElementById('re-name').value = formState.name;
+  document.getElementById('re-time').value = formState.startTime || '';
+  renderFormIcons();
+  renderFormColors();
+  renderFormDays();
+  renderFormTasks();
+  document.getElementById('re-save-btn').style.background = formState.color;
+  openModal('routine-editor-modal');
+}
+
+function renderFormIcons() {
+  const c = document.getElementById('re-icons');
+  c.innerHTML = '';
+  ICONS.forEach(ic => {
+    const b = document.createElement('button');
+    b.className = 'icon-opt' + (formState.icon===ic?' sel':'');
+    b.textContent = ic;
+    b.onclick = () => { formState.icon = ic; renderFormIcons(); };
+    c.appendChild(b);
+  });
+}
+
+function renderFormColors() {
+  const c = document.getElementById('re-colors');
+  c.innerHTML = '';
+  COLORS.forEach(cl => {
+    const d = document.createElement('div');
+    d.className = 'color-opt' + (formState.color===cl?' sel':'');
+    d.style.background = cl;
+    d.onclick = () => { formState.color = cl; renderFormColors(); document.getElementById('re-save-btn').style.background = cl; };
+    c.appendChild(d);
+  });
+}
+
+function renderFormDays() {
+  const c = document.getElementById('re-days');
+  c.innerHTML = '';
+  DAYS.forEach((d,i) => {
+    const b = document.createElement('button');
+    b.className = 'day-opt' + (formState.days.includes(i)?' sel':'');
+    if (formState.days.includes(i)) b.style.background = formState.color;
+    b.textContent = d;
+    b.onclick = () => {
+      if (formState.days.includes(i)) formState.days = formState.days.filter(x=>x!==i);
+      else formState.days.push(i);
+      renderFormDays();
+    };
+    c.appendChild(b);
+  });
+}
+
+function renderFormTasks() {
+  const c = document.getElementById('re-task-list');
+  c.innerHTML = '';
+  formState.tasks.forEach((t,i) => {
+    const div = document.createElement('div');
+    div.className = 'task-row';
+    div.innerHTML = `<span>${t.icon||'⚡'}</span><span class="tr-name">${t.name}</span><span class="tr-dur">${t.dur}分</span><button class="btn btn-danger" style="padding:4px 8px;font-size:12px" onclick="removeFormTask(${i})">✕</button>`;
+    c.appendChild(div);
+  });
+}
+
+function removeFormTask(i) {
+  formState.tasks.splice(i,1);
+  renderFormTasks();
+}
+
+function addTaskToForm() {
+  const name = document.getElementById('nt-name').value.trim();
+  if (!name) return;
+  const icon = document.getElementById('nt-icon').value;
+  const dur = parseInt(document.getElementById('nt-dur').value) || 10;
+  const notes = document.getElementById('nt-notes').value.trim();
+  formState.tasks.push({ id:gid(), name, icon, dur, notes, stars: Math.max(1,Math.floor(dur/5)) });
+  document.getElementById('nt-name').value = '';
+  document.getElementById('nt-notes').value = '';
+  renderFormTasks();
+}
+
+function saveRoutineFromForm() {
+  formState.name = document.getElementById('re-name').value.trim();
+  formState.startTime = document.getElementById('re-time').value;
+  if (!formState.name || formState.tasks.length === 0) {
+    notify('填低名稱同最少一個任務先得 😤', 'error');
+    return;
+  }
+  const idx = state.routines.findIndex(r=>r.id===formState.id);
+  if (idx >= 0) state.routines[idx] = { ...formState };
+  else state.routines.push({ ...formState });
+  save();
+  closeModal('routine-editor-modal');
+  notify('副本已儲存 ✅');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// REWARDS
+// ═══════════════════════════════════════════════════════
+let rwIconSel = '🎁';
+
+function renderRewardIcons() {
+  const c = document.getElementById('rw-icons');
+  if (!c) return;
+  c.innerHTML = '';
+  REWARD_ICONS.forEach(ic => {
+    const b = document.createElement('button');
+    b.className = 'icon-opt' + (rwIconSel===ic?' sel':'');
+    b.textContent = ic;
+    b.onclick = () => { rwIconSel = ic; renderRewardIcons(); };
+    c.appendChild(b);
+  });
+}
+
+function saveReward() {
+  const name = document.getElementById('rw-name').value.trim();
+  const cost = parseInt(document.getElementById('rw-cost').value) || 50;
+  if (!name) { notify('填低獎勵名稱先 🙄', 'error'); return; }
+  state.rewards.push({ id:gid(), name, cost, icon:rwIconSel });
+  save();
+  document.getElementById('rw-name').value = '';
+  document.getElementById('rw-cost').value = '50';
+  closeModal('reward-editor-modal');
+  notify('獎勵已加入 🎁');
+  renderAll();
+}
+
+function redeemReward(id) {
+  const r = state.rewards.find(x=>x.id===id);
+  if (!r) return;
+  const p = profile();
+  if (p.stars < r.cost) { notify('星星唔夠！去做嘢先！ 💀', 'error'); return; }
+  updateProfile(p => ({ ...p, stars: p.stars - r.cost }));
+  save();
+  notify(`${r.icon} ${r.name} 已兌換！去享受啦！ 🎉`, 'success');
+  renderAll();
+}
+
+function deleteReward(id) {
+  state.rewards = state.rewards.filter(x=>x.id!==id);
+  save();
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// PROFILES
+// ═══════════════════════════════════════════════════════
+let npAvatarSel = '🦋';
+
+function renderProfileModal() {
+  const c = document.getElementById('profile-list');
+  c.innerHTML = '';
+  state.profiles.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'routine-card';
+    div.style.borderColor = p.id===state.activeProfile ? '#f5a623' : 'var(--border)';
+    div.style.cursor = 'pointer';
+    div.innerHTML = `
+      <div class="rc-icon" style="font-size:24px">${p.avatar}</div>
+      <div class="rc-body">
+        <div class="rc-name">${p.name}</div>
+        <div class="rc-meta"><span>⭐${p.stars}</span><span>🔥${p.streak}日</span></div>
+      </div>
+      ${p.id===state.activeProfile ? '<span style="margin-right:12px;color:#f5a623;font-size:18px">✓</span>' : ''}
+    `;
+    div.onclick = () => {
+      state.activeProfile = p.id;
+      save();
+      closeModal('profile-modal');
+      renderAll();
+    };
+    c.appendChild(div);
+  });
+
+  // np avatars
+  const na = document.getElementById('np-avatars');
+  na.innerHTML = '';
+  AVATARS.forEach(av => {
+    const b = document.createElement('button');
+    b.className = 'icon-opt' + (npAvatarSel===av?' sel':'');
+    b.textContent = av;
+    b.onclick = () => { npAvatarSel = av; renderProfileModal(); };
+    na.appendChild(b);
+  });
+}
+
+function addProfile() {
+  const name = document.getElementById('np-name').value.trim();
+  if (!name) return;
+  state.profiles.push({ id:gid(), name, avatar:npAvatarSel, stars:0, totalStars:0, totalMinutes:0, totalCompleted:0, streak:0 });
+  state.activeProfile = state.profiles[state.profiles.length-1].id;
+  save();
+  document.getElementById('np-name').value = '';
+  renderProfileModal();
+  renderAll();
+  notify(`${npAvatarSel} ${name} 已加入！`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════
+function openModal(id) {
+  if (id === 'profile-modal') renderProfileModal();
+  if (id === 'tpl-modal') renderTemplates();
+  if (id === 'reward-editor-modal') { rwIconSel = '🎁'; renderRewardIcons(); }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target === el) el.classList.remove('open');
+  });
+});
+
+function renderTemplates() {
+  const c = document.getElementById('tpl-list');
+  c.innerHTML = '';
+  TEMPLATES.forEach(t => {
+    const totalMin = t.tasks.reduce((a,x)=>a+x.dur,0);
+    const div = document.createElement('div');
+    div.className = 'tpl-card';
+    div.innerHTML = `
+      <div class="tpl-icon" style="background:${t.color}22">${t.icon}</div>
+      <div class="tpl-body">
+        <div class="tpl-name">${t.name}</div>
+        <div class="tpl-sub">${t.tasks.length} 任務 · ${totalMin} 分鐘 · ${t.tasks.slice(0,2).map(x=>x.name).join(' → ')}${t.tasks.length>2?' …':''}</div>
+      </div>
+      <button class="btn btn-primary" style="margin:10px;flex-shrink:0;background:${t.color}" onclick="addFromTemplate('${t.id}')">加</button>
+    `;
+    c.appendChild(div);
+  });
+}
+
+function addFromTemplate(tplId) {
+  const t = TEMPLATES.find(x=>x.id===tplId);
+  if (!t) return;
+  const r = {
+    id: gid(), name: t.name, icon: t.icon, color: t.color,
+    days: [0,1,2,3,4,5,6], startTime: '',
+    tasks: t.tasks.map(tt => ({ ...tt, id:gid(), stars:Math.max(1,Math.floor(tt.dur/5)) })),
+  };
+  state.routines.push(r);
+  save();
+  closeModal('tpl-modal');
+  notify(`「${t.name}」已加入副本清單 🎮`, 'success');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function renderAll() {
+  const p = profile();
+
+  // Header
+  document.getElementById('hdr-avatar').textContent = p.avatar;
+  document.getElementById('hdr-name').textContent = p.name;
+  document.getElementById('hdr-stars').textContent = `⭐ ${p.stars} 星`;
+
+  // Today
+  const now = new Date();
+  const dayNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  document.getElementById('today-date').textContent = `${now.getMonth()+1}月${now.getDate()}日 ${dayNames[now.getDay()]}`;
+  document.getElementById('today-greet').textContent = p.streak > 0 ? `🔥 連續 ${p.streak} 日！繼續撐住` : '今日開始打怪先';
+  document.getElementById('streak-badge').textContent = `🔥 ${p.streak}`;
+  document.getElementById('star-bar-val').textContent = `${p.stars} ⭐`;
+  document.getElementById('star-bar-total').textContent = `累積 ${p.totalStars} 星`;
+
+  const todayDow = now.getDay();
+  const todayRoutines = state.routines.filter(r=>r.days.includes(todayDow));
+  const completedIds = (state.history[todayKey()]||[]).map(h=>h.routineId);
+  const todayList = document.getElementById('today-list');
+  todayList.innerHTML = '';
+
+  if (todayRoutines.length === 0) {
+    todayList.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">😴</div>
+        <div class="empty-text">今日無副本？<br>你係等死嗎？</div>
+      </div>`;
+    document.getElementById('today-btns').innerHTML = `
+      <button class="btn btn-primary" onclick="openModal('tpl-modal')">📚 加模板</button>
+      <button class="btn btn-secondary" onclick="openRoutineEditor(null)">➕ 自訂</button>`;
+  } else {
+    todayRoutines.forEach(r => {
+      const done = completedIds.includes(r.id);
+      const totalMin = r.tasks.reduce((a,t)=>a+t.dur,0);
+      const div = document.createElement('div');
+      div.className = 'routine-card';
+      div.style.borderColor = r.color;
+      div.style.opacity = done ? '0.6' : '1';
+      div.innerHTML = `
+        <div class="rc-icon" style="background:${r.color}22">${r.icon}</div>
+        <div class="rc-body">
+          <div class="rc-name">${r.name}</div>
+          <div class="rc-meta">
+            ${r.startTime ? `<span>⏰ ${r.startTime}</span>` : ''}
+            <span>📋 ${r.tasks.length} 任務</span>
+            <span>⏱️ ${totalMin} 分鐘</span>
+          </div>
+        </div>
+        <button class="rc-action" style="background:${done?'#374151':r.color};${done?'cursor:default':''}"
+          onclick="${done?'':` startSession('${r.id}')`}">
+          ${done ? '✅' : '▶'}
+        </button>`;
+      todayList.appendChild(div);
+    });
+    document.getElementById('today-btns').innerHTML = `
+      <button class="btn btn-secondary" onclick="openModal('tpl-modal')">📚 加模板</button>
+      <button class="btn btn-secondary" onclick="openRoutineEditor(null)">➕ 新增</button>`;
+  }
+
+  // Routines page
+  const rl = document.getElementById('routines-list');
+  rl.innerHTML = '';
+  if (state.routines.length === 0) {
+    rl.innerHTML = `<div class="empty-state"><div class="empty-icon">🗺️</div><div class="empty-text">無副本等於無進度<br>快啲加一個</div></div>`;
+  } else {
+    state.routines.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'routine-card';
+      div.style.borderColor = r.color;
+      const activeDays = DAYS.filter((_,i)=>r.days.includes(i)).map(d=>'週'+d).join(' ');
+      div.innerHTML = `
+        <div class="rc-icon" style="background:${r.color}22">${r.icon}</div>
+        <div class="rc-body">
+          <div class="rc-name">${r.name}</div>
+          <div class="rc-meta"><span>${activeDays}</span><span>📋 ${r.tasks.length} 任務</span></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-right:8px">
+          <button class="btn btn-secondary" style="padding:6px 8px;font-size:14px" onclick="openRoutineEditor('${r.id}')">✏️</button>
+          <button class="btn btn-danger" style="padding:6px 8px;font-size:13px" onclick="deleteRoutine('${r.id}')">🗑️</button>
+        </div>`;
+      rl.appendChild(div);
+    });
+  }
+
+  // Achievements
+  document.getElementById('ach-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${p.totalCompleted}</div><div class="stat-lbl">完成副本</div></div>
+    <div class="stat-box"><div class="stat-num">${p.totalMinutes}</div><div class="stat-lbl">奮鬥分鐘</div></div>
+    <div class="stat-box"><div class="stat-num">${p.totalStars}</div><div class="stat-lbl">累積星星</div></div>
+    <div class="stat-box"><div class="stat-num">${p.streak}🔥</div><div class="stat-lbl">連續日</div></div>
+  `;
+  const ag = document.getElementById('ach-grid');
+  ag.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = a.req(p);
+    const div = document.createElement('div');
+    div.className = 'ach-card' + (unlocked?'':' locked');
+    div.style.borderColor = unlocked ? 'rgba(245,166,35,0.3)' : 'var(--border)';
+    div.innerHTML = `
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${a.desc}</div>
+      ${unlocked?'<div class="ach-badge">✅ 已解鎖</div>':''}`;
+    ag.appendChild(div);
+  });
+
+  // Rewards
+  document.getElementById('reward-stars').textContent = `${p.stars} ⭐`;
+  const rg = document.getElementById('reward-grid');
+  rg.innerHTML = '';
+  state.rewards.forEach(r => {
+    const canAfford = p.stars >= r.cost;
+    const div = document.createElement('div');
+    div.className = 'reward-card';
+    div.style.opacity = canAfford ? '1' : '0.5';
+    div.innerHTML = `
+      <div class="rw-icon">${r.icon}</div>
+      <div class="rw-name">${r.name}</div>
+      <div class="rw-cost">⭐ ${r.cost}</div>
+      <div style="display:flex;gap:6px;width:100%">
+        <button class="btn btn-primary" style="flex:1;font-size:12px" onclick="redeemReward('${r.id}')">兌換</button>
+        <button class="btn btn-danger" style="padding:6px 8px;font-size:12px" onclick="deleteReward('${r.id}')">🗑️</button>
+      </div>`;
+    rg.appendChild(div);
+  });
+
+  // Stats
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${p.totalCompleted}</div><div class="stat-lbl">完成副本</div></div>
+    <div class="stat-box"><div class="stat-num">${p.totalMinutes}</div><div class="stat-lbl">奮鬥分鐘</div></div>
+    <div class="stat-box"><div class="stat-num">${p.totalStars}</div><div class="stat-lbl">總星星</div></div>
+    <div class="stat-box"><div class="stat-num">${p.streak}🔥</div><div class="stat-lbl">連續日</div></div>
+  `;
+
+  const cg = document.getElementById('cal-grid');
+  cg.innerHTML = '';
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    const count = (state.history[key]||[]).length;
+    const div = document.createElement('div');
+    div.className = 'cal-cell';
+    const opacity = count>0 ? Math.min(0.4+count*0.3,1) : 0.2;
+    div.innerHTML = `
+      <div class="cal-dot" style="background:${count>0?'#10c97a':'#1a2235'};opacity:${opacity}"></div>
+      <div class="cal-day">${(d.getMonth()+1)}/${d.getDate()}</div>`;
+    cg.appendChild(div);
+  }
+
+  const dl = document.getElementById('dist-list');
+  dl.innerHTML = '';
+  const allCompleted = Object.values(state.history).flat();
+  state.routines.forEach(r => {
+    const cnt = allCompleted.filter(h=>h.routineId===r.id).length;
+    const div = document.createElement('div');
+    div.className = 'dist-row';
+    div.innerHTML = `
+      <span style="width:26px">${r.icon}</span>
+      <span style="flex:1;font-size:13px">${r.name}</span>
+      <div class="dist-bar"><div class="dist-fill" style="width:${Math.min(cnt*10,100)}%;background:${r.color}"></div></div>
+      <span class="dist-num">${cnt}</span>`;
+    dl.appendChild(div);
+  });
+}
+
+function deleteRoutine(id) {
+  state.routines = state.routines.filter(r=>r.id!==id);
+  save();
+  notify('副本已刪除', 'warn');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════
+let notifTimer;
+function notify(msg, type='success') {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(()=>{ el.className=''; }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+state = loadState();
+renderAll();
+</script>
+</body>
+</html>
